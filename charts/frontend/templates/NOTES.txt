@@ -17,3 +17,6 @@ Otvorenie aplikacie:
   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }} 3000:{{ .Values.service.port }}
   a otvor http://localhost:3000
 {{- end }}
+
+Test:
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}

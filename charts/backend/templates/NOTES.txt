@@ -9,3 +9,6 @@ Backend "{{ .Release.Name }}" je nasadeny v namespace "{{ .Release.Namespace }}"
 Overenie:
   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }} 8080:{{ .Values.service.port }}
   curl http://localhost:8080/api/info
+
+Test:
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
