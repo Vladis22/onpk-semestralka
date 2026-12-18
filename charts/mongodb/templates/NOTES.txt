@@ -1,0 +1,10 @@
+MongoDB "{{ .Release.Name }}" je nasadena v namespace "{{ .Release.Namespace }}".
+
+  Image:    {{ .Values.image.repository }}:{{ .Values.image.tag }}
+  Service:  {{ .Release.Name }}:{{ .Values.service.port }} (ClusterIP)
+  Secret:   {{ .Release.Name }} (kluce MONGO_INITDB_ROOT_USERNAME, MONGO_INITDB_ROOT_PASSWORD, MONGO_URL)
+
+Data su v emptyDir, po restarte podu sa stratia.
+
+Stav:
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}

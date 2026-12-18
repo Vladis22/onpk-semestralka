@@ -1,0 +1,19 @@
+Frontend "{{ .Release.Name }}" je nasadeny v namespace "{{ .Release.Namespace }}".
+
+  Image:    {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
+  Verzia:   {{ .Values.appVersion | default .Chart.AppVersion }}
+  Repliky:  {{ .Values.replicaCount }}
+  Backend:  {{ .Values.backendUrl }}
+  Service:  {{ .Values.service.type }}
+
+Otvorenie aplikacie:
+{{- if eq .Values.service.type "NodePort" }}
+  minikube:  minikube service {{ .Release.Name }} -n {{ .Release.Namespace }}
+  EC2:       http://<verejna-ip>:{{ .Values.service.nodePort }}
+{{- else if eq .Values.service.type "LoadBalancer" }}
+  kubectl -n {{ .Release.Namespace }} get svc {{ .Release.Name }}
+  a otvor adresu zo stlpca EXTERNAL-IP na porte {{ .Values.service.port }}
+{{- else }}
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }} 3000:{{ .Values.service.port }}
+  a otvor http://localhost:3000
+{{- end }}

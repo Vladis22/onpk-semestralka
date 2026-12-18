@@ -1,0 +1,11 @@
+Backend "{{ .Release.Name }}" je nasadeny v namespace "{{ .Release.Namespace }}".
+
+  Image:    {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
+  Verzia:   {{ .Values.appVersion | default .Chart.AppVersion }}
+  Repliky:  {{ .Values.replicaCount }}
+  Service:  http://{{ .Release.Name }}:{{ .Values.service.port }} (ClusterIP, iba v klastri)
+  MONGO_URL zo Secretu: {{ .Values.mongo.secretName }}/{{ .Values.mongo.secretKey }}
+
+Overenie:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080/api/info

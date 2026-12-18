@@ -1,0 +1,21 @@
+appVersion: ""
+
+image:
+  repository: mongo
+  tag: "7"
+  pullPolicy: IfNotPresent
+
+auth:
+  username: root
+  password: ""
+
+service:
+  port: 27017
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

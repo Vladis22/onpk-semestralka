@@ -1,0 +1,24 @@
+replicaCount: 2
+
+appVersion: ""
+
+image:
+  repository: v1adis/tasklist-frontend
+  tag: ""
+  pullPolicy: IfNotPresent
+
+backendUrl: http://tasklist-backend:8080
+
+service:
+  type: NodePort
+  port: 3000
+  nodePort: 30080
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
