@@ -259,7 +259,7 @@ terraform destroy
 | `instance_type` | `c7i-flex.large` | typ instancie |
 | `app_port` | `30080` | NodePort frontendu |
 | `repo_url` | tento repozitar | odkial sa beru Helm charty |
-| `app_version` | `1.0.0` | tag image a `APP_VERSION` |
+| `app_version` | `1.0.2` | tag image a `APP_VERSION` |
 
 ## Bezpecnost
 
