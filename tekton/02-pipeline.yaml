@@ -1,0 +1,126 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: tasklist-build-deploy
+spec:
+  description: Naklonuje repozitar, zostavi a pushne image frontendu a backendu a nasadi aplikaciu cez Helm.
+  params:
+    - name: repo-url
+      type: string
+      description: URL git repozitara
+    - name: repo-revision
+      type: string
+      default: main
+      description: branch, tag alebo commit
+    - name: image-registry
+      type: string
+      default: docker.io/v1adis
+      description: Docker Hub ucet, kam sa pushuju image
+    - name: version
+      type: string
+      description: semver verzia, pouzije sa ako tag image aj ako APP_VERSION
+    - name: namespace
+      type: string
+      default: tasklist
+      description: namespace, do ktoreho sa aplikacia nasadi
+  workspaces:
+    - name: shared-data
+    - name: dockerconfig
+  tasks:
+    - name: fetch-source
+      taskRef:
+        name: git-clone
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.repo-revision)
+      workspaces:
+        - name: output
+          workspace: shared-data
+    - name: build-backend
+      runAfter: ["fetch-source"]
+      taskRef:
+        name: buildah
+      params:
+        - name: IMAGE
+          value: $(params.image-registry)/tasklist-backend:$(params.version)
+        - name: CONTEXT
+          value: ./backend
+        - name: DOCKERFILE
+          value: ./backend/Dockerfile
+      workspaces:
+        - name: source
+          workspace: shared-data
+        - name: dockerconfig
+          workspace: dockerconfig
+    - name: build-frontend
+      runAfter: ["build-backend"]
+      taskRef:
+        name: buildah
+      params:
+        - name: IMAGE
+          value: $(params.image-registry)/tasklist-frontend:$(params.version)
+        - name: CONTEXT
+          value: ./frontend
+        - name: DOCKERFILE
+          value: ./frontend/Dockerfile
+      workspaces:
+        - name: source
+          workspace: shared-data
+        - name: dockerconfig
+          workspace: dockerconfig
+    - name: deploy
+      runAfter: ["build-frontend"]
+      params:
+        - name: image-registry
+          value: $(params.image-registry)
+        - name: version
+          value: $(params.version)
+        - name: namespace
+          value: $(params.namespace)
+      taskSpec:
+        params:
+          - name: image-registry
+          - name: version
+          - name: namespace
+        workspaces:
+          - name: source
+        steps:
+          - name: helm-lint
+            image: alpine/helm:3.16
+            workingDir: $(workspaces.source.path)/charts
+            script: |
+              helm lint mongodb --set auth.password=lint
+              helm lint backend
+              helm lint frontend
+          - name: helm-deploy
+            image: alpine/helm:3.16
+            workingDir: $(workspaces.source.path)/charts
+            env:
+              - name: DB_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: tasklist-db
+                    key: password
+            script: |
+              set -e
+              helm upgrade --install tasklist-mongodb mongodb \
+                --namespace $(params.namespace) --create-namespace \
+                --set auth.password="$DB_PASSWORD" \
+                --wait --timeout 5m
+              helm upgrade --install tasklist-backend backend \
+                --namespace $(params.namespace) \
+                --set image.repository=$(params.image-registry)/tasklist-backend \
+                --set image.tag=$(params.version) \
+                --set appVersion=$(params.version) \
+                --wait --timeout 5m
+              helm upgrade --install tasklist-frontend frontend \
+                --namespace $(params.namespace) \
+                --set image.repository=$(params.image-registry)/tasklist-frontend \
+                --set image.tag=$(params.version) \
+                --set appVersion=$(params.version) \
+                --wait --timeout 5m
+      workspaces:
+        - name: source
+          workspace: shared-data
