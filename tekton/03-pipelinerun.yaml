@@ -15,8 +15,6 @@ spec:
       value: https://github.com/Vladis22/onpk-semestralka.git
     - name: repo-revision
       value: main
-    - name: version
-      value: "1.0.1"
   workspaces:
     - name: shared-data
       volumeClaimTemplate:

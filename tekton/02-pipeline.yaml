@@ -11,14 +11,11 @@ spec:
     - name: repo-revision
       type: string
       default: main
-      description: branch, tag alebo commit
+      description: branch, tag alebo commit, verzia sa berie z posledneho git tagu
     - name: image-registry
       type: string
       default: docker.io/v1adis
       description: Docker Hub ucet, kam sa pushuju image
-    - name: version
-      type: string
-      description: semver verzia, pouzije sa ako tag image aj ako APP_VERSION
     - name: namespace
       type: string
       default: tasklist
@@ -35,16 +32,39 @@ spec:
           value: $(params.repo-url)
         - name: revision
           value: $(params.repo-revision)
+        - name: depth
+          value: "0"
       workspaces:
         - name: output
           workspace: shared-data
-    - name: build-backend
+    - name: get-version
       runAfter: ["fetch-source"]
+      taskSpec:
+        workspaces:
+          - name: source
+        results:
+          - name: version
+        steps:
+          - name: git-describe
+            image: alpine/git:2.45.2
+            workingDir: $(workspaces.source.path)
+            script: |
+              set -e
+              git config --global --add safe.directory $(workspaces.source.path)
+              VERSION=$(git describe --tags --abbrev=0 | sed "s/^v//")
+              echo "$VERSION" | grep -Eq "^[0-9]+\.[0-9]+\.[0-9]+$"
+              echo "verzia: $VERSION"
+              printf "%s" "$VERSION" > $(results.version.path)
+      workspaces:
+        - name: source
+          workspace: shared-data
+    - name: build-backend
+      runAfter: ["get-version"]
       taskRef:
         name: buildah
       params:
         - name: IMAGE
-          value: $(params.image-registry)/tasklist-backend:$(params.version)
+          value: $(params.image-registry)/tasklist-backend:$(tasks.get-version.results.version)
         - name: CONTEXT
           value: ./backend
         - name: DOCKERFILE
@@ -60,7 +80,7 @@ spec:
         name: buildah
       params:
         - name: IMAGE
-          value: $(params.image-registry)/tasklist-frontend:$(params.version)
+          value: $(params.image-registry)/tasklist-frontend:$(tasks.get-version.results.version)
         - name: CONTEXT
           value: ./frontend
         - name: DOCKERFILE
@@ -76,7 +96,7 @@ spec:
         - name: image-registry
           value: $(params.image-registry)
         - name: version
-          value: $(params.version)
+          value: $(tasks.get-version.results.version)
         - name: namespace
           value: $(params.namespace)
       taskSpec:
