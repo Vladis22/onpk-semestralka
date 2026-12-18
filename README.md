@@ -20,20 +20,22 @@ Docker, minikube, kubectl, helm, terraform, aws cli a git.
 
 ## Poznámka k vypracovaniu
 
-Zadanie bolo najprv pripravené lokálne a na GitHub nasadené až po dokončení, preto
-je história commitov krátka a nezachytáva celý priebeh práce.
+Zadanie bolo najprv pripravene lokalne a na GitHub nasadene az po dokonceni, preto
+je historia commitov kratka a nezachytava cely priebeh prace.
 
-Pri práci som používal AI asistenta ako pomôcku, podobne ako dokumentáciu alebo
-vyhľadávač. Pomáhal mi najmä pri:
+Pri praci som pouzival AI asistenta ako pomocku, podobne ako dokumentaciu alebo
+vyhladavac. Pomahal mi najma pri:
 
-- vyhľadávaní v dokumentácii a overovaní syntaxe,
-- vysvetľovaní postupov a chybových hlásení, s ktorými som sa predtým nestretol,
-- zrýchlení rutinných krokov, ako je kostra konfigurácie alebo formátovanie textu.
+- vyhladavani v dokumentacii a overovani syntaxe,
+- vysvetlovani postupov a chybovych hlaseni, s ktorymi som sa predtym nestretol,
+- zrychleni rutinnych krokov, ako je kostra konfiguracie alebo formatovanie textu.
 
-Moja vlastná práca bola v tom, že som si zadanie rozobral, zvolil postup riešenia,
-jednotlivé kroky spustil a odladil vo vlastnom prostredí a výsledok otestoval.
-Návrhy od AI som nepreberal automaticky: overoval som si ich, upravoval podľa
-potrieb zadania a niektoré som nepoužil, pretože nefungovali alebo sa nehodili.
+Moja vlastna praca bola v tom, ze som si zadanie rozobral, zvolil postup riesenia,
+jednotlive kroky spustil a odladil vo vlastnom prostredi a vysledok otestoval.
+Navrhy od AI som nepreberal automaticky: overoval som si ich, upravoval podla
+potrieb zadania a niektore som nepouzil, pretoze nefungovali alebo sa nehodili.
+
+Zadanie som prerabal na viackrat. Povodne riesenie nefungovalo tak, ako som chcel, preto som jednotlive casti postupne upravoval a niektore prerobil uplne odznova. Odovzdavana verzia je vysledkom tychto uprav.
 
 ## 1. Kontajnerizacia
 
