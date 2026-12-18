@@ -188,7 +188,7 @@ Zakladna cesta: jedna EC2 instancia s minikube. Terraform v adresari `terraform`
 - VPC `10.0.0.0/16` s jednym verejnym subnetom a Internet Gateway (modul `terraform-aws-modules/vpc/aws`)
 - Security Group, ktora povoluje iba SSH (22) a port aplikacie (30080), oboje iba z mojej verejnej IP adresy
 - SSH kluc, sukromna cast sa ulozi do `terraform/tasklist.pem` (nie je v gite)
-- EC2 instanciu `t3.medium` s Ubuntu 24.04
+- EC2 instanciu `c7i-flex.large` (2 vCPU, 4 GB RAM) s Ubuntu 24.04
 
 Moju verejnu IP si Terraform zisti sam z `https://checkip.amazonaws.com`.
 
@@ -223,11 +223,11 @@ terraform destroy
 
 | Premenna | Default | Popis |
 |---|---|---|
-| `region` | `eu-central-1` | AWS region |
+| `region` | `eu-north-1` | AWS region |
 | `name` | `tasklist` | nazov projektu v nazvoch zdrojov |
 | `vpc_cidr` | `10.0.0.0/16` | rozsah VPC |
 | `public_subnet_cidr` | `10.0.1.0/24` | rozsah verejneho subnetu |
-| `instance_type` | `t3.medium` | typ instancie |
+| `instance_type` | `c7i-flex.large` | typ instancie |
 | `app_port` | `30080` | NodePort frontendu |
 | `repo_url` | tento repozitar | odkial sa beru Helm charty |
 | `app_version` | `1.0.0` | tag image a `APP_VERSION` |
@@ -248,3 +248,5 @@ Frontend aj backend bezia v dvoch replikach a maju readiness probe, takze pri ro
 
 - Zadanie spomina endpoint `/readyz`, ale backend ma iba `/healthz`. Readiness aj liveness probe preto pouzivaju `/healthz`.
 - Zdrojaky kopirujem do image po jednom (`server.js`, `public`), takze `.dockerignore` nemeni velkost image, iba zmensuje build context.
+- Zadanie urcuje region `eu-central-1`. Moj AWS ucet na Free plane ma ako domovsky region prideleny `eu-north-1` (Stockholm) a zdroje v inych regionoch nepovoluje, preto je infrastruktura tam. Region je premenna `region`, na inom ucte staci `terraform apply -var region=eu-central-1`.
+- Free plan nepovoluje `t3.medium`, pouzil som `c7i-flex.large`, ktory ma rovnake 2 vCPU a 4 GB RAM.
