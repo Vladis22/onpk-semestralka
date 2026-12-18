@@ -4,3 +4,13 @@ description: REST API aplikacie TaskList
 type: application
 version: 1.0.1
 appVersion: "1.0.2"
+keywords:
+  - tasklist
+  - api
+  - onpk
+home: https://github.com/Vladis22/onpk-semestralka
+sources:
+  - https://github.com/Vladis22/onpk-semestralka
+maintainers:
+  - name: Vladis22
+    url: https://github.com/Vladis22

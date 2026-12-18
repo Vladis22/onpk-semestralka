@@ -4,3 +4,13 @@ description: MongoDB databaza pre aplikaciu TaskList
 type: application
 version: 1.0.0
 appVersion: "7"
+keywords:
+  - tasklist
+  - mongodb
+  - onpk
+home: https://github.com/Vladis22/onpk-semestralka
+sources:
+  - https://github.com/Vladis22/onpk-semestralka
+maintainers:
+  - name: Vladis22
+    url: https://github.com/Vladis22
