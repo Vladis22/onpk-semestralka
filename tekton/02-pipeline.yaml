@@ -51,6 +51,7 @@ spec:
             script: |
               set -e
               git config --global --add safe.directory $(workspaces.source.path)
+              git fetch --tags origin
               VERSION=$(git describe --tags --abbrev=0 | sed "s/^v//")
               echo "$VERSION" | grep -Eq "^[0-9]+\.[0-9]+\.[0-9]+$"
               echo "verzia: $VERSION"
