@@ -43,5 +43,5 @@ variable "repo_url" {
 variable "app_version" {
   description = "Verzia aplikacie, tag image aj APP_VERSION"
   type        = string
-  default     = "1.0.0"
+  default     = "1.0.2"
 }
