@@ -110,24 +110,23 @@ helm upgrade tasklist-backend charts/backend -n tasklist --set replicaCount=3
 
 Pouzil som Tekton, lebo bezi priamo v klastri. Netreba riesit pristup ku klastru z internetu a pipeline je obycajny Kubernetes manifest.
 
-Pipeline `tasklist-build-deploy` ma styri kroky:
+Pipeline `tasklist-build-deploy` ma pat krokov:
 
 1. `fetch-source` naklonuje tento repozitar (task `git-clone` z katalogu)
-2. `build-backend` zostavi a pushne image backendu (task `buildah` z katalogu)
-3. `build-frontend` zostavi a pushne image frontendu
-4. `deploy` spravi `helm lint` a `helm upgrade --install` pre vsetky tri charty
+2. `get-version` zisti verziu z posledneho git tagu, z `v1.0.2` spravi `1.0.2`
+3. `build-backend` zostavi a pushne image backendu (task `buildah` z katalogu)
+4. `build-frontend` zostavi a pushne image frontendu
+5. `deploy` spravi `helm lint` a `helm upgrade --install` pre vsetky tri charty
 
-Parameter `version` sa pouzije ako tag image aj ako `APP_VERSION`, takze v paticke je vidno, co naozaj bezi.
+Verzia z git tagu sa pouzije ako tag image aj ako `APP_VERSION`, takze v paticke je vidno, co naozaj bezi. Ak tag nie je v tvare semver, pipeline skonci chybou.
 
 ### Instalacia Tektonu
 
 ```bash
-kubectl apply -f https://infra.tekton.dev/tekton-releases/pipeline/previous/v1.17.1/release.yaml
-kubectl -n tekton-pipelines wait --for=condition=Ready pods --all --timeout=300s
-
-kubectl apply -f https://raw.githubusercontent.com/tektoncd/catalog/main/task/git-clone/0.9/git-clone.yaml
-kubectl apply -f https://raw.githubusercontent.com/tektoncd/catalog/main/task/buildah/0.9/buildah.yaml
+./tekton/install.sh
 ```
+
+Skript nainstaluje Tekton Pipelines v1.17.1, tasky `git-clone` a `buildah` z katalogu a aplikuje RBAC a pipeline z tohto repozitara.
 
 ### Secrety
 
@@ -152,13 +151,15 @@ Ak uz MongoDB v klastri bezi, do Secretu `tasklist-db` treba dat jej aktualne he
 
 ### Spustenie
 
+Nova verzia sa vydava git tagom:
+
 ```bash
-kubectl apply -f tekton/01-rbac.yaml
-kubectl apply -f tekton/02-pipeline.yaml
+git tag v1.0.2
+git push origin v1.0.2
 kubectl create -f tekton/03-pipelinerun.yaml
 ```
 
-PipelineRun pouziva `generateName`, preto `kubectl create` a nie `apply`. Pred kazdym spustenim treba v `tekton/03-pipelinerun.yaml` zvysit hodnotu `version`.
+PipelineRun pouziva `generateName`, preto `kubectl create` a nie `apply`.
 
 Priebeh:
 
@@ -172,8 +173,8 @@ Pipeline bezi pod ServiceAccountom `pipeline-sa`. Ten ma pripojeny Secret `docke
 ### Overenie
 
 1. v paticke stranky je verzia `1.0.0`
-2. v `tekton/03-pipelinerun.yaml` nastavim `version` na `1.0.1` a spustim pipeline
-3. po dobehnuti obnovim stranku, v paticke je `web 1.0.1` a `api 1.0.1`
+2. vytvorim a pushnem tag `v1.0.2` a spustim pipeline
+3. po dobehnuti obnovim stranku, v paticke je `web 1.0.2` a `api 1.0.2`
 
 To iste z prikazoveho riadku:
 
@@ -195,6 +196,17 @@ Moju verejnu IP si Terraform zisti sam z `https://checkip.amazonaws.com`.
 Vsetko ostatne robi `user_data.sh` pri prvom starte instancie: nainstaluje Docker, minikube, kubectl a Helm, spusti minikube, naklonuje tento repozitar a nasadi vsetky tri charty. Heslo do databazy sa vygeneruje priamo na instancii, takze nie je v Terraforme ani v gite.
 
 Frontend je vystaveny cez NodePort 30080. Minikube sa spusta s `--ports=30080:30080`, aby bol port dostupny aj na vonkajsom rozhrani instancie.
+
+### Terraform state
+
+State je ulozeny v S3 buckete `onpk-tasklist-tfstate-v1adis` so zamykanim cez `use_lockfile`, DynamoDB netreba. Bucket musi existovat skor ako Terraform projekt, preto sa vytvara raz cez AWS CLI:
+
+```bash
+aws s3api create-bucket --bucket onpk-tasklist-tfstate-v1adis --region eu-north-1 \
+  --create-bucket-configuration LocationConstraint=eu-north-1
+aws s3api put-bucket-versioning --bucket onpk-tasklist-tfstate-v1adis \
+  --versioning-configuration Status=Enabled
+```
 
 ### Pouzitie
 
@@ -239,6 +251,7 @@ terraform destroy
 - token do Docker Hubu je v Secrete pripojenom na ServiceAccount pipeline
 - pristup na EC2 je obmedzeny na moju IP adresu
 - `*.tfstate`, `*.tfvars` a `*.pem` su v `.gitignore`
+- Terraform state je v sifrovanom S3 buckete, nie na disku
 
 ## Vysoka dostupnost
 
@@ -247,6 +260,6 @@ Frontend aj backend bezia v dvoch replikach a maju readiness probe, takze pri ro
 ## Poznamky
 
 - Zadanie spomina endpoint `/readyz`, ale backend ma iba `/healthz`. Readiness aj liveness probe preto pouzivaju `/healthz`.
-- Zdrojaky kopirujem do image po jednom (`server.js`, `public`), takze `.dockerignore` nemeni velkost image, iba zmensuje build context.
+- Porovnanie `.dockerignore`: image backendu ma 259 MB s `.dockerignore` aj bez neho, lebo Dockerfile kopiruje iba `server.js` a `public`. Rozdiel by bol pri `COPY . .`, vtedy by sa do image dostal aj lokalny `node_modules` (13 MB), README a Dockerfile.
 - Zadanie urcuje region `eu-central-1`. Moj AWS ucet na Free plane ma ako domovsky region prideleny `eu-north-1` (Stockholm) a zdroje v inych regionoch nepovoluje, preto je infrastruktura tam. Region je premenna `region`, na inom ucte staci `terraform apply -var region=eu-central-1`.
 - Free plan nepovoluje `t3.medium`, pouzil som `c7i-flex.large`, ktory ma rovnake 2 vCPU a 4 GB RAM.
