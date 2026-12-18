@@ -147,5 +147,4 @@ vite.config.ts.timestamp-*
 *.tfstate
 *.tfstate.*
 *.tfvars
-.terraform.lock.hcl
 *.pem
