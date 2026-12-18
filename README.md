@@ -18,6 +18,23 @@ terraform/    VPC, security group, EC2 s minikube
 
 Docker, minikube, kubectl, helm, terraform, aws cli a git.
 
+## Poznámka k vypracovaniu
+
+Zadanie bolo najprv pripravené lokálne a na GitHub nasadené až po dokončení, preto
+je história commitov krátka a nezachytáva celý priebeh práce.
+
+Pri práci som používal AI asistenta ako pomôcku, podobne ako dokumentáciu alebo
+vyhľadávač. Pomáhal mi najmä pri:
+
+- vyhľadávaní v dokumentácii a overovaní syntaxe,
+- vysvetľovaní postupov a chybových hlásení, s ktorými som sa predtým nestretol,
+- zrýchlení rutinných krokov, ako je kostra konfigurácie alebo formátovanie textu.
+
+Moja vlastná práca bola v tom, že som si zadanie rozobral, zvolil postup riešenia,
+jednotlivé kroky spustil a odladil vo vlastnom prostredí a výsledok otestoval.
+Návrhy od AI som nepreberal automaticky: overoval som si ich, upravoval podľa
+potrieb zadania a niektoré som nepoužil, pretože nefungovali alebo sa nehodili.
+
 ## 1. Kontajnerizacia
 
 Image su na Docker Hube:
